@@ -120,7 +120,9 @@ class PaymentController extends Controller
         }
 
         // Search: NIM, Nama Mahasiswa, Email (hanya memfilter data pada tab yang aktif)
-        if ($search = $request->get('search')) {
+        if ($request->filled('search')) {
+            $search = $request->string('search')->squish();
+
             $query->where(function ($q) use ($search) {
                 $q->where('nim', 'like', "%{$search}%")
                     ->orWhereHas('user', function ($uq) use ($search) {

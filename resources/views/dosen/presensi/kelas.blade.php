@@ -33,10 +33,13 @@
                     </div>
                 </div>
             </div>
+            <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ route('online.kelas', $kelas) }}" class="btn-ghost-saas inline-flex min-h-[44px] items-center justify-center rounded-lg px-5 py-2.5 text-sm font-medium">Kuliah Online</a>
             <a href="{{ route('dosen.presensi.pertemuan.create', $kelas) }}" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-siakad-primary text-white rounded-lg font-medium hover:bg-siakad-primary/90 transition text-sm min-h-[44px]">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
                 Buat Pertemuan
             </a>
+            </div>
         </div>
     </div>
 

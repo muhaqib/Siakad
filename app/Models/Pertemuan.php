@@ -14,7 +14,9 @@ class Pertemuan extends Model
     protected $table = 'pertemuan';
 
     const STATUS_TERLAKSANA = 'terlaksana';
+
     const STATUS_LIBUR = 'libur';
+
     const STATUS_PENGGANTI = 'pengganti';
 
     protected $fillable = [
@@ -44,7 +46,7 @@ class Pertemuan extends Model
      */
     public function scopeTerlaksana($query)
     {
-        return $query->where('status', self::STATUS_TERLAKSANA);
+        return $query->whereIn('status', [self::STATUS_TERLAKSANA, self::STATUS_PENGGANTI]);
     }
 
     /**
@@ -52,7 +54,7 @@ class Pertemuan extends Model
      */
     public function scopeByKelas($query, $kelasId)
     {
-        return $query->whereHas('jadwalKuliah', fn($q) => $q->where('kelas_id', $kelasId));
+        return $query->whereHas('jadwalKuliah', fn ($q) => $q->where('kelas_id', $kelasId));
     }
 
     /**
@@ -62,7 +64,7 @@ class Pertemuan extends Model
     {
         return Mahasiswa::whereHas('krs', function ($q) {
             $q->where('status', 'approved')
-              ->whereHas('krsDetail', fn($q2) => $q2->where('kelas_id', $this->jadwalKuliah->kelas_id));
+                ->whereHas('krsDetail', fn ($q2) => $q2->where('kelas_id', $this->jadwalKuliah->kelas_id));
         })->with('user')->get();
     }
 

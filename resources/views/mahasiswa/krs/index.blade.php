@@ -96,13 +96,20 @@
         </div>
     </div>
     @else
+    @if($errors->any())
+        <div role="alert" class="mb-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/30 dark:text-red-300">
+            @foreach($errors->all() as $error)
+                <p>{{ $error }}</p>
+            @endforeach
+        </div>
+    @endif
     <!-- Status Banner -->
     <div class="mb-8">
         <div class="bg-siakad-primary rounded-xl p-6 text-white">
             <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
                 <div>
                     <p class="text-[10px] md:text-xs opacity-70 uppercase tracking-wider">Tahun Akademik Aktif</p>
-                    <h3 class="text-xl font-bold mt-1">{{ \App\Models\TahunAkademik::where('is_active', true)->first()?->tahun ?? '-' }} - {{ \App\Models\TahunAkademik::where('is_active', true)->first()?->semester ?? '-' }}</h3>
+                    <h3 class="text-xl font-bold mt-1">{{ $krs->tahunAkademik->tahun }} - {{ $krs->tahunAkademik->semester }}</h3>
                 </div>
                 <div class="flex items-center justify-between md:justify-end gap-6 border-t border-white/10 pt-4 md:border-0 md:pt-0">
                     <div class="text-center">
@@ -127,10 +134,10 @@
             
             @if($krs->status == 'draft')
             <div class="mt-5 pt-5 border-t border-white/20">
-                <form action="{{ url('mahasiswa/krs/submit') }}" method="POST" class="flex items-center justify-between">
+                <form action="{{ route('mahasiswa.krs.submit') }}" method="POST" class="flex items-center justify-between" x-data="{ submitting: false }" @submit="submitting = true">
                     @csrf
                     <p class="text-sm opacity-80">Setelah diajukan, KRS tidak dapat diubah lagi.</p>
-                    <button type="submit" onclick="return confirm('Yakin ingin mengajukan KRS? Anda tidak dapat mengubah lagi setelah ini.')"
+                    <button type="submit" :disabled="submitting" onclick="return confirm('Pastikan pilihan KRS sudah disimpan. Yakin ingin mengajukan KRS? Anda tidak dapat mengubah lagi setelah ini.')"
                         class="px-5 py-2 bg-white text-siakad-primary rounded-lg font-semibold text-sm hover:bg-siakad-light transition">
                         Ajukan KRS
                     </button>
@@ -166,6 +173,7 @@
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Taken Classes -->
+        @if($krs->status !== 'draft')
         <div class="{{ $krs->status == 'draft' ? 'lg:col-span-2' : 'lg:col-span-3' }}">
             <div class="card-saas overflow-hidden">
                 <div class="px-6 py-4 border-b border-siakad-light">
@@ -214,61 +222,39 @@
             </div>
         </div>
 
-        <!-- Available Classes -->
-        @if($krs->status == 'draft')
-        <div class="lg:col-span-1">
-            <div class="card-saas overflow-hidden sticky top-24">
-                <div class="px-6 py-4 border-b border-siakad-light">
-                    <h3 class="font-semibold text-siakad-dark">Kelas Tersedia</h3>
-                    <p class="text-xs text-siakad-secondary mt-1">Pilih kelas untuk diambil</p>
-                </div>
-                
-                <div class="max-h-[60vh] overflow-y-auto">
-                    @forelse($availableKelas as $semester => $kelasList)
-                    <div x-data="{ open: false }" class="border-b border-siakad-light/50 last:border-b-0">
-                        <button @click="open = !open" class="w-full px-4 py-3 bg-siakad-light/30 dark:bg-slate-700/30 flex items-center justify-between hover:bg-siakad-light/50 dark:hover:bg-slate-700/50 transition cursor-pointer">
-                            <div class="text-left">
-                                <h4 class="font-semibold text-siakad-primary text-sm">{{ $semester }}</h4>
-                                <p class="text-[10px] text-siakad-secondary">{{ $kelasList->count() }} kelas tersedia</p>
-                            </div>
-                            <svg class="w-4 h-4 text-siakad-secondary transition-transform duration-200" :class="{ 'rotate-180': open }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                            </svg>
-                        </button>
-                        <div x-show="open" x-collapse class="divide-y divide-siakad-light/30">
-                            @foreach($kelasList as $k)
-                            <div class="p-4">
-                                <div class="flex items-start gap-3">
-                                    <div class="flex-1 min-w-0">
-                                        <p class="font-medium text-siakad-dark text-sm truncate">{{ $k->mataKuliah->nama_mk }}</p>
-                                        <p class="text-[11px] text-siakad-secondary mt-0.5">{{ $k->mataKuliah->sks }} SKS • {{ $k->dosen->user->name ?? '-' }}</p>
-                                        <div class="flex items-center gap-2 mt-2">
-                                            <div class="flex-1 h-1 bg-siakad-light rounded-full overflow-hidden">
-                                                <div class="h-full bg-siakad-primary rounded-full" style="width: {{ min(100, ($k->krsDetail->count() / $k->kapasitas) * 100) }}%"></div>
-                                            </div>
-                                            <span class="text-[10px] text-siakad-secondary">{{ $k->krsDetail->count() }}/{{ $k->kapasitas }}</span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <form action="{{ url('mahasiswa/krs') }}" method="POST" class="mt-3">
-                                    @csrf
-                                    <input type="hidden" name="kelas_id" value="{{ $k->id }}">
-                                    <button type="submit" class="w-full py-2 px-3 bg-siakad-primary/10 text-siakad-primary rounded-lg font-medium text-sm hover:bg-siakad-primary/20 transition">
-                                        + Ambil Kelas
-                                    </button>
-                                </form>
-                            </div>
-                            @endforeach
-                        </div>
-                    </div>
-                    @empty
-                    <div class="p-6 text-center text-siakad-secondary text-sm">
-                        Tidak ada kelas tersedia
-                    </div>
-                    @endforelse
-                </div>
+        @endif
+        @if($krs->status === 'draft')
+        <form action="{{ route('mahasiswa.krs.store') }}" method="POST" class="lg:col-span-3 card-saas overflow-hidden" x-data="{ saving: false }" @submit="saving = true">
+            @csrf
+            <input type="hidden" name="selection_present" value="1">
+            <div class="flex flex-col gap-2 border-b border-siakad-light p-5 dark:border-gray-700">
+                <h3 class="font-semibold text-siakad-dark dark:text-white">Pilih Mata Kuliah — Semester {{ $targetSemester }}</h3>
+                <p class="text-sm text-siakad-secondary dark:text-gray-400">{{ $mahasiswa->user->name }} · {{ $mahasiswa->nim }} · {{ $mahasiswa->prodi->nama }}</p>
+                <p class="text-xs text-siakad-secondary dark:text-gray-400">Ceklis kelas yang ingin diambil, lalu simpan pilihan sebelum mengajukan KRS. Hilangkan ceklis untuk membatalkan kelas.</p>
             </div>
-        </div>
+            <div class="divide-y divide-siakad-light dark:divide-gray-700">
+                @forelse($availableKelas as $kelas)
+                    @php
+                        $selected = in_array($kelas->id, (old('selection_present') ? old('kelas_ids', []) : $krs->krsDetail->pluck('kelas_id')->all()));
+                        $full = $kelas->krs_detail_count >= $kelas->kapasitas;
+                    @endphp
+                    <label class="flex cursor-pointer items-center gap-4 p-5 transition hover:bg-siakad-light/20 dark:hover:bg-gray-700/30">
+                        <input type="checkbox" name="kelas_ids[]" value="{{ $kelas->id }}" @checked($selected) @disabled($full && !$selected) class="h-5 w-5 rounded border-gray-300 text-siakad-primary focus:ring-siakad-primary disabled:opacity-40 dark:border-gray-600 dark:bg-gray-800">
+                        <span class="flex min-w-0 flex-1 flex-col gap-1">
+                            <span class="text-sm font-semibold text-siakad-dark dark:text-white">{{ $kelas->mataKuliah->nama_mk }}</span>
+                            <span class="text-xs text-siakad-secondary dark:text-gray-400">{{ $kelas->mataKuliah->kode_mk }} · Kelas {{ $kelas->nama_kelas }} · {{ $kelas->dosen?->user?->name ?? '-' }}</span>
+                            <span class="text-xs {{ $full ? 'text-red-500' : 'text-siakad-secondary dark:text-gray-400' }}">{{ $kelas->krs_detail_count }}/{{ $kelas->kapasitas }} mahasiswa{{ $full ? ' · Kelas penuh' : '' }}</span>
+                        </span>
+                        <span class="rounded-lg bg-siakad-primary/10 px-3 py-2 text-sm font-semibold text-siakad-primary dark:text-blue-300">{{ $kelas->mataKuliah->sks }} SKS</span>
+                    </label>
+                @empty
+                    <p class="p-6 text-center text-sm text-siakad-secondary dark:text-gray-400">Belum ada kelas tersedia untuk semester Anda pada tahun akademik aktif.</p>
+                @endforelse
+            </div>
+            <div class="flex items-center justify-end border-t border-siakad-light p-5 dark:border-gray-700">
+                <button type="submit" :disabled="saving" class="btn-primary-saas rounded-lg px-5 py-2.5 text-sm font-semibold disabled:opacity-50" x-text="saving ? 'Menyimpan...' : 'Simpan Pilihan KRS'">Simpan Pilihan KRS</button>
+            </div>
+        </form>
         @endif
     </div>
     @endif

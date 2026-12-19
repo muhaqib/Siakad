@@ -3,6 +3,7 @@
         Input Presensi - Pertemuan {{ $pertemuan->pertemuan_ke }}
     </x-slot>
 
+    <a href="{{ route('online.kelas', $kelas) }}" class="btn-primary-saas inline-block p-2 mb-4">Kelola sesi dan presensi online</a>
     <!-- Breadcrumb -->
     <div class="mb-5">
         <a href="{{ route('dosen.presensi.kelas', $kelas) }}" class="inline-flex items-center gap-2 text-siakad-secondary hover:text-siakad-primary transition text-sm">
@@ -59,6 +60,7 @@
             <div class="divide-y divide-siakad-light">
                 @foreach($mahasiswaList as $mahasiswa)
                 @php
+                    $onlineParticipant = $onlineParticipants->get($mahasiswa->id);
                     $existing = $existingPresensi[$mahasiswa->id] ?? null;
                     $currentStatus = old("presensi.{$mahasiswa->id}", $existing?->status ?? 'hadir');
                 @endphp
@@ -70,30 +72,31 @@
                         <div>
                             <p class="font-medium text-siakad-dark">{{ $mahasiswa->user->name }}</p>
                             <p class="text-sm text-siakad-secondary">{{ $mahasiswa->nim }}</p>
+                            @if($onlineParticipant)<p class="text-sm text-blue-600">Peserta Online · {{ intdiv($onlineParticipant->duration_seconds, 60) }} menit · {{ $existing?->getStatusLabel() ?? $onlineParticipant->state }}</p><a class="text-sm underline" href="{{ route('online.kelas', $kelas) }}">Koreksi dengan alasan / catatan kamera</a>@endif
                         </div>
                     </div>
                     
                     <div class="flex gap-2 flex-wrap sm:flex-nowrap">
                         <label class="cursor-pointer">
-                            <input type="radio" name="presensi[{{ $mahasiswa->id }}]" value="hadir" class="peer hidden" {{ $currentStatus === 'hadir' ? 'checked' : '' }}>
+                            <input type="radio" name="presensi[{{ $mahasiswa->id }}]" value="hadir" class="peer hidden" @disabled($onlineParticipant) {{ $currentStatus === 'hadir' ? 'checked' : '' }}>
                             <span class="px-3 py-2 rounded-lg text-sm font-medium border transition peer-checked:bg-siakad-primary peer-checked:text-white peer-checked:border-siakad-primary bg-white text-siakad-secondary border-siakad-light hover:border-siakad-primary/50">
                                 Hadir
                             </span>
                         </label>
                         <label class="cursor-pointer">
-                            <input type="radio" name="presensi[{{ $mahasiswa->id }}]" value="sakit" class="peer hidden" {{ $currentStatus === 'sakit' ? 'checked' : '' }}>
+                            <input type="radio" name="presensi[{{ $mahasiswa->id }}]" value="sakit" class="peer hidden" @disabled($onlineParticipant) {{ $currentStatus === 'sakit' ? 'checked' : '' }}>
                             <span class="px-3 py-2 rounded-lg text-sm font-medium border transition peer-checked:bg-siakad-primary/70 peer-checked:text-white peer-checked:border-siakad-primary/70 bg-white text-siakad-secondary border-siakad-light hover:border-siakad-primary/50">
                                 Sakit
                             </span>
                         </label>
                         <label class="cursor-pointer">
-                            <input type="radio" name="presensi[{{ $mahasiswa->id }}]" value="izin" class="peer hidden" {{ $currentStatus === 'izin' ? 'checked' : '' }}>
+                            <input type="radio" name="presensi[{{ $mahasiswa->id }}]" value="izin" class="peer hidden" @disabled($onlineParticipant) {{ $currentStatus === 'izin' ? 'checked' : '' }}>
                             <span class="px-3 py-2 rounded-lg text-sm font-medium border transition peer-checked:bg-siakad-primary/50 peer-checked:text-white peer-checked:border-siakad-primary/50 bg-white text-siakad-secondary border-siakad-light hover:border-siakad-primary/50">
                                 Izin
                             </span>
                         </label>
                         <label class="cursor-pointer">
-                            <input type="radio" name="presensi[{{ $mahasiswa->id }}]" value="alpa" class="peer hidden" {{ $currentStatus === 'alpa' ? 'checked' : '' }}>
+                            <input type="radio" name="presensi[{{ $mahasiswa->id }}]" value="alpa" class="peer hidden" @disabled($onlineParticipant) {{ $currentStatus === 'alpa' ? 'checked' : '' }}>
                             <span class="px-3 py-2 rounded-lg text-sm font-medium border transition peer-checked:bg-siakad-secondary peer-checked:text-white peer-checked:border-siakad-secondary bg-white text-siakad-secondary border-siakad-light hover:border-siakad-secondary/50">
                                 Alpa
                             </span>
@@ -121,6 +124,7 @@
     <script>
         function setAllStatus(status) {
             document.querySelectorAll(`input[value="${status}"]`).forEach(input => {
+                if (input.disabled) { return; }
                 input.checked = true;
             });
         }

@@ -23,7 +23,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         RateLimiter::for('krs', function (Request $request) {
-            return Limit::perMinute(10)->by($request->user()?->id ?: $request->ip());
+            return Limit::perMinute(10)->by(($request->user()?->id ?: $request->ip()).'|'.$request->route()->getName());
         });
 
         RateLimiter::for('penilaian', function (Request $request) {

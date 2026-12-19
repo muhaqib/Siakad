@@ -383,6 +383,29 @@ test('admin can access printable receipt for partial and fully paid payments', f
     $receiptResponse->assertHeader('content-type', 'application/pdf');
 });
 
+test('payment search finds students beyond the first page and retains the query across tabs', function (): void {
+    foreach (range('a', 'o') as $letter) {
+        $student = User::factory()->create(['role' => 'mahasiswa', 'name' => "Student {$letter}", 'email' => "{$letter}@example.test"]);
+        Mahasiswa::factory()->create([
+            'user_id' => $student->id,
+            'nim' => '11111111'.$letter,
+            'prodi_id' => $this->prodiA->id,
+        ]);
+    }
+    $this->userMhsA->update(['name' => 'Aulia Nur', 'email' => 'aulia@example.test']);
+
+    $this->actingAs($this->adminFakultasA)->get(route('admin.payments.index'))
+        ->assertSuccessful()
+        ->assertDontSee($this->mahasiswaA->nim);
+
+    foreach (['aulia@example.test', 'Aulia   Nur', '0'] as $search) {
+        $this->get(route('admin.payments.index', ['search' => $search]))
+            ->assertSuccessful()
+            ->assertSee(route('admin.payments.index', ['search' => $search, 'status' => 'paid']))
+            ->assertViewHas('mahasiswaList', fn ($students): bool => $students->pluck('id')->all() === [$this->mahasiswaA->id]);
+    }
+});
+
 test('admin can search mahasiswa by nim and name on payments index', function () {
     $service = app(PaymentInitializationService::class);
     $service->initializeStudentPayments($this->mahasiswaA);

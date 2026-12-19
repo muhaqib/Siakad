@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Dosen\StorePertemuanRequest;
 use App\Models\JadwalKuliah;
 use App\Models\Kelas;
+use App\Models\OnlineSession;
 use App\Models\Pertemuan;
 use App\Models\Presensi;
 use App\Services\PresensiService;
@@ -155,7 +156,11 @@ class PresensiController extends Controller
         // Get existing presensi data
         $existingPresensi = $pertemuan->presensi->keyBy('mahasiswa_id');
 
-        return view('dosen.presensi.input', compact('pertemuan', 'kelas', 'mahasiswaList', 'existingPresensi'));
+        $onlineSession = OnlineSession::query()->where('pertemuan_id', $pertemuan->id)->first();
+        $onlineSession?->freezeRoster();
+        $onlineParticipants = $onlineSession?->participants()->get()->keyBy('mahasiswa_id') ?? collect();
+
+        return view('dosen.presensi.input', compact('pertemuan', 'kelas', 'mahasiswaList', 'existingPresensi', 'onlineParticipants'));
     }
 
     /**

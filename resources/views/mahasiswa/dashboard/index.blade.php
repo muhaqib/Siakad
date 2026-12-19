@@ -19,6 +19,8 @@
         <p class="text-siakad-secondary dark:text-gray-400 text-sm mt-1">Semoga harimu menyenangkan!</p>
     </div>
 
+    @include('online.cards')
+
     <!-- Jadwal Kuliah Hari Ini (Jika Ada) -->
     @if(isset($jadwalHariIni) && $jadwalHariIni->isNotEmpty())
     <div class="mb-8 bg-gradient-to-r from-[#234C6A] to-[#1B3C53] rounded-2xl p-5 sm:p-6 text-white shadow-md relative overflow-hidden">

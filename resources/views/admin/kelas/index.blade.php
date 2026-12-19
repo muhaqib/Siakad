@@ -84,7 +84,7 @@
                     <tr class="hover:bg-siakad-light/10 dark:hover:bg-gray-700/30 transition">
                         <td class="py-4 px-5 text-sm text-siakad-secondary dark:text-gray-400">{{ $kelas->firstItem() + $index }}</td>
                         <td class="py-4 px-5">
-                            <span class="inline-flex px-3 py-1.5 text-sm font-semibold bg-siakad-primary text-white dark:bg-blue-600 rounded-lg">{{ $k->nama_kelas }}</span>
+                            <span class="inline-flex px-3 py-1.5 text-sm font-semibold bg-siakad-primary text-white dark:bg-blue-600 rounded-lg">{{ $k->nama_kelas }}</span> <a href="{{ route('online.kelas', $k) }}" class="text-sm text-siakad-primary">Peserta Online</a>
                         </td>
                         <td class="py-4 px-5">
                             <div>
@@ -162,7 +162,7 @@
         <div class="card-saas p-4 dark:bg-gray-800">
             <div class="flex items-start justify-between mb-3">
                 <div>
-                    <span class="inline-flex px-2.5 py-1 text-xs font-semibold bg-siakad-primary text-white dark:bg-blue-600 rounded-md mb-2">Kelas {{ $k->nama_kelas }}</span>
+                    <span class="inline-flex px-2.5 py-1 text-xs font-semibold bg-siakad-primary text-white dark:bg-blue-600 rounded-md mb-2">Kelas {{ $k->nama_kelas }}</span> <a href="{{ route('online.kelas', $k) }}" class="text-sm text-siakad-primary">Peserta Online</a>
                     <h4 class="font-bold text-siakad-dark dark:text-white">{{ $k->mataKuliah->nama_mk ?? '-' }}</h4>
                     <p class="text-xs text-siakad-secondary dark:text-gray-400 font-mono">{{ $k->mataKuliah->kode_mk ?? '' }}</p>
                 </div>

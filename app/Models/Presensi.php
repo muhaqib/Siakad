@@ -13,8 +13,11 @@ class Presensi extends Model
     protected $table = 'presensi';
 
     const STATUS_HADIR = 'hadir';
+
     const STATUS_SAKIT = 'sakit';
+
     const STATUS_IZIN = 'izin';
+
     const STATUS_ALPA = 'alpa';
 
     protected $fillable = [
@@ -23,10 +26,15 @@ class Presensi extends Model
         'status',
         'waktu_presensi',
         'keterangan',
+        'method',
+        'manual_override',
+        'online_audit',
     ];
 
     protected $casts = [
         'waktu_presensi' => 'datetime:H:i',
+        'manual_override' => 'boolean',
+        'online_audit' => 'array',
     ];
 
     public function pertemuan(): BelongsTo
@@ -60,7 +68,7 @@ class Presensi extends Model
      */
     public function getStatusColor(): string
     {
-        return match($this->status) {
+        return match ($this->status) {
             self::STATUS_HADIR => 'emerald',
             self::STATUS_SAKIT => 'amber',
             self::STATUS_IZIN => 'blue',
@@ -74,8 +82,8 @@ class Presensi extends Model
      */
     public function getStatusLabel(): string
     {
-        return match($this->status) {
-            self::STATUS_HADIR => 'Hadir',
+        return match ($this->status) {
+            self::STATUS_HADIR => $this->method === 'online' ? 'Hadir Online' : 'Hadir',
             self::STATUS_SAKIT => 'Sakit',
             self::STATUS_IZIN => 'Izin',
             self::STATUS_ALPA => 'Alpa',

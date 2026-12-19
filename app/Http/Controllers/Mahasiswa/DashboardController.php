@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Mahasiswa;
 use App\Http\Controllers\Controller;
 use App\Models\Kelas;
 use App\Models\Krs;
+use App\Models\OnlineEnrollment;
+use App\Models\OnlineSession;
 use App\Models\TahunAkademik;
 use App\Services\AkademikCalculationService;
 use Illuminate\Support\Facades\Auth;
@@ -99,7 +101,23 @@ class DashboardController extends Controller
             $jadwalHariIni = $jadwalHariIni->sortBy(fn ($j) => $j['jadwal']->jam_mulai)->values();
         }
 
-        return view('mahasiswa.dashboard.index', compact(
+        $onlineEnrollments = OnlineEnrollment::query()->where('mahasiswa_id', $mahasiswa->id)->get()->keyBy('kelas_id');
+        $onlineSessions = OnlineSession::query()
+            ->where('ends_at', '>=', now()->subDays(2))->where('starts_at', '<=', now()->addDays(30))
+            ->whereHas('pertemuan.jadwalKuliah.kelas', function ($q) use ($mahasiswa) {
+                $q->whereHas('krsDetail.krs', fn ($q) => $q->where('mahasiswa_id', $mahasiswa->id)->whereColumn('krs.tahun_akademik_id', 'kelas.tahun_akademik_id')->where('status', 'approved'));
+            })
+            ->with(['pertemuan.presensi' => fn ($q) => $q->where('mahasiswa_id', $mahasiswa->id), 'pertemuan.jadwalKuliah.kelas.mataKuliah', 'pertemuan.jadwalKuliah.kelas.dosen.user', 'participants' => fn ($q) => $q->where('mahasiswa_id', $mahasiswa->id)])
+            ->orderBy('starts_at')->get()->filter(function ($session) use ($onlineEnrollments) {
+                if ($session->roster_frozen) {
+                    return $session->participants->isNotEmpty();
+                }
+                $enrollment = $onlineEnrollments->get($session->pertemuan->jadwalKuliah->kelas_id);
+
+                return $enrollment && $enrollment->starts_at->lte($session->starts_at) && (! $enrollment->ends_at || $enrollment->ends_at->gt($session->starts_at));
+            });
+
+        return view('mahasiswa.dashboard.index', compact('onlineSessions',
             'user', 'mahasiswa', 'ipkData', 'ipsHistory', 'currentIps',
             'maxSks', 'sksHistory', 'currentKrs', 'gradeDistribution',
             'greeting', 'activeTA', 'jadwalHariIni', 'hariIni'

@@ -33,3 +33,5 @@ require __DIR__.'/mahasiswa/index.php';
 // Menerima notifikasi status pembayaran dari server Midtrans.
 Route::post('/midtrans/notification', [MidtransWebhookController::class, 'handle'])
     ->name('midtrans.notification');
+
+require __DIR__.'/online.php';

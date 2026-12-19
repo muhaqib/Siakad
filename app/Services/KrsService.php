@@ -74,6 +74,26 @@ class KrsService
         return $this->calculationService->getMaxSKS($lastIps);
     }
 
+    /** @param array<int, int|string> $kelasIds */
+    public function syncKelas(Krs $krs, array $kelasIds): void
+    {
+        DB::transaction(function () use ($krs, $kelasIds) {
+            $krs = Krs::query()->lockForUpdate()->findOrFail($krs->id);
+            if ($krs->status !== 'draft') {
+                throw KrsException::locked();
+            }
+
+            $krs->krsDetail()->whereNotIn('kelas_id', $kelasIds)->delete();
+            $existingIds = $krs->krsDetail()->pluck('kelas_id')->all();
+            foreach ($kelasIds as $kelasId) {
+                if (! in_array((int) $kelasId, $existingIds, true)) {
+                    $krs->unsetRelation('krsDetail');
+                    $this->addKelas($krs, (int) $kelasId);
+                }
+            }
+        });
+    }
+
     public function addKelas(Krs $krs, $kelasId)
     {
         $paymentAccess = $this->paymentAccessService->checkKrsAccess($krs->mahasiswa);
@@ -86,7 +106,13 @@ class KrsService
                 throw KrsException::alreadySubmitted();
             }
 
-            $kelas = Kelas::with('mataKuliah')->findOrFail($kelasId);
+            $kelas = Kelas::with('mataKuliah')->lockForUpdate()->findOrFail($kelasId);
+            $semester = $this->paymentAccessService->determineStudentSemester($krs->mahasiswa);
+            if ($kelas->tahun_akademik_id !== $krs->tahun_akademik_id
+                || $kelas->mataKuliah->prodi_id !== $krs->mahasiswa->prodi_id
+                || (int) $kelas->mataKuliah->semester !== $semester) {
+                throw new KrsException('Kelas tidak sesuai dengan program studi, semester, atau tahun akademik Anda.');
+            }
 
             // 1. Cek Kapasitas
             $terisi = KrsDetail::where('kelas_id', $kelasId)->count();
@@ -104,7 +130,7 @@ class KrsService
             }
 
             // 3. Cek Batas SKS berdasarkan IPS semester lalu
-            $sksSaatIni = $krs->krsDetail->sum(fn ($detail) => $detail->kelas->mataKuliah->sks);
+            $sksSaatIni = $krs->krsDetail()->with('kelas.mataKuliah')->get()->sum(fn ($detail) => $detail->kelas->mataKuliah->sks);
             $sksBaru = $kelas->mataKuliah->sks;
 
             // Get mahasiswa from KRS and calculate max SKS based on IPS
@@ -143,6 +169,10 @@ class KrsService
         $paymentAccess = $this->paymentAccessService->checkKrsAccess($krs->mahasiswa);
         if (! $paymentAccess['allowed']) {
             throw KrsException::paymentRequired($paymentAccess['semester'], $paymentAccess['unpaid_payment']);
+        }
+
+        if ($krs->status !== 'draft') {
+            throw KrsException::alreadySubmitted();
         }
 
         if ($krs->krsDetail()->count() === 0) {

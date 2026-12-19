@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers\Mahasiswa;
 
+use App\Exceptions\KrsException;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Mahasiswa\StoreKrsRequest;
 use App\Models\Kelas;
 use App\Services\KrsService;
 use App\Services\PaymentAccessService;
-use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 
 class KrsController extends Controller
@@ -45,39 +47,42 @@ class KrsController extends Controller
 
         $krs = $this->krsService->getActiveKrsOrNew($mahasiswa);
 
-        // Load available classes (that are not yet taken), grouped by semester
-        // IMPORTANT: Only show kelas from mata kuliah of mahasiswa's prodi
-        $availableKelas = Kelas::with(['mataKuliah', 'dosen.user', 'krsDetail'])
-            ->whereHas('mataKuliah', fn ($q) => $q->where('prodi_id', $mahasiswa->prodi_id))
-            ->whereDoesntHave('krsDetail', function ($q) use ($krs) {
-                $q->where('krs_id', $krs->id);
-            })
-            ->get()
-            ->groupBy(fn ($k) => 'Semester '.$k->mataKuliah->semester);
-
-        // Sort by semester number
-        $availableKelas = $availableKelas->sortKeys();
+        $krs->load(['krsDetail.kelas.mataKuliah', 'krsDetail.kelas.dosen.user', 'tahunAkademik']);
+        $targetSemester = $paymentAccess['semester'];
+        $availableKelas = Kelas::with(['mataKuliah', 'dosen.user'])
+            ->withCount('krsDetail')
+            ->where('tahun_akademik_id', $krs->tahun_akademik_id)
+            ->whereHas('mataKuliah', fn ($query) => $query
+                ->where('prodi_id', $mahasiswa->prodi_id)
+                ->where('semester', $targetSemester))
+            ->get();
 
         return view('mahasiswa.krs.index', [
             'isLocked' => false,
+            'targetSemester' => $targetSemester,
+            'mahasiswa' => $mahasiswa,
             'krs' => $krs,
             'availableKelas' => $availableKelas,
         ]);
     }
 
-    public function store(Request $request)
+    public function store(StoreKrsRequest $request): RedirectResponse
     {
-        $request->validate(['kelas_id' => 'required|exists:kelas,id']);
-
         $mahasiswa = Auth::user()->mahasiswa;
-        $krs = $this->krsService->getActiveKrsOrNew($mahasiswa);
 
         try {
-            $this->krsService->addKelas($krs, $request->kelas_id);
+            $krs = $this->krsService->getActiveKrsOrNew($mahasiswa);
+            if ($request->has('kelas_id')) {
+                $this->krsService->addKelas($krs, $request->integer('kelas_id'));
 
-            return redirect()->back()->with('success', 'Kelas berhasil diambil');
-        } catch (\Exception $e) {
-            return redirect()->back()->with('error', $e->getMessage());
+                return back()->with('success', 'Kelas berhasil diambil');
+            }
+
+            $this->krsService->syncKelas($krs, $request->validated('kelas_ids', []));
+
+            return back()->with('success', 'Pilihan KRS berhasil disimpan. Silakan ajukan KRS.');
+        } catch (KrsException $exception) {
+            return back()->withInput()->with('error', $exception->getMessage());
         }
     }
 

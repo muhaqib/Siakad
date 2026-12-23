@@ -14,10 +14,29 @@
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=inter:300,400,500,600,700&display=swap" rel="stylesheet" />
 
+    <style>
+        @keyframes guest-loading-spin { to { transform: rotate(360deg); } }
+        .guest-loading-spinner { animation: guest-loading-spin 1s linear infinite; }
+    </style>
+
     <!-- Scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="font-sans antialiased text-gray-900 bg-white dark:bg-gray-900 selection:bg-siakad-primary selection:text-white">
+<body x-data="{ pageLoading: false }"
+      @pageshow.window="pageLoading = false"
+      @pagehide.window="pageLoading = false"
+      @beforeunload.window="pageLoading = true"
+      @click="const link = $event.target.closest('a[href]'); if (link && !link.target && !link.hasAttribute('download') && link.origin === window.location.origin && link.href !== window.location.href && !$event.metaKey && !$event.ctrlKey && !$event.shiftKey && !$event.altKey) pageLoading = true"
+      class="font-sans antialiased text-gray-900 bg-white dark:bg-gray-900 selection:bg-siakad-primary selection:text-white">
+    <div x-cloak x-show="pageLoading" class="fixed inset-0 z-[100] flex items-center justify-center bg-white/90 backdrop-blur-sm dark:bg-gray-950/90" role="status" aria-live="polite" aria-label="Memuat halaman">
+        <div class="flex flex-col items-center gap-4 rounded-2xl border border-gray-200 bg-white px-8 py-7 shadow-xl dark:border-gray-700 dark:bg-gray-800">
+            <div class="relative flex h-20 w-20 items-center justify-center">
+                <span class="guest-loading-spinner absolute inset-0 rounded-full border-4 border-siakad-primary/15 border-t-siakad-primary"></span>
+                <img src="{{ asset('logo.PNG') }}" alt="" class="h-12 w-12 object-contain">
+            </div>
+            <span class="text-sm font-medium text-gray-600 dark:text-gray-300">Memuat halaman...</span>
+        </div>
+    </div>
     <div class="min-h-screen flex">
         
         <!-- Left Side - Form -->

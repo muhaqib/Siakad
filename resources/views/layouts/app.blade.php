@@ -330,6 +330,18 @@
             .no-transition * {
                 transition: none !important;
             }
+
+            @keyframes page-loading-spin {
+                to { transform: rotate(360deg); }
+            }
+
+            .page-loading-spinner {
+                animation: page-loading-spin 1s linear infinite;
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                .page-loading-spinner { animation-duration: 2s; }
+            }
         </style>
         <script>
             function toggleDarkMode() {
@@ -346,8 +358,12 @@
             }
         </script>
     </head>
-    <body class="antialiased no-transition" 
-          x-data="{ 
+    <body class="antialiased no-transition"
+          @pageshow.window="pageLoading = false"
+          @pagehide.window="pageLoading = false"
+          @beforeunload.window="pageLoading = true"
+          @click="const link = $event.target.closest('a[href]'); if (link && !link.target && !link.hasAttribute('download') && !link.hasAttribute('data-no-page-loading') && link.origin === window.location.origin && link.href !== window.location.href && !$event.metaKey && !$event.ctrlKey && !$event.shiftKey && !$event.altKey) pageLoading = true"
+          x-data="{ pageLoading: false,
               sidebarOpen: localStorage.getItem('sidebarOpen') !== 'false', 
               mobileSidebarOpen: false 
           }" 
@@ -359,6 +375,16 @@
                   document.documentElement.classList.toggle('sidebar-collapsed-init', !val);
               });
           ">
+
+        <div x-cloak x-show="pageLoading" x-transition.opacity class="fixed inset-0 z-[100] flex items-center justify-center bg-white/80 backdrop-blur-sm dark:bg-gray-950/80" role="status" aria-live="polite" aria-label="Memuat halaman">
+            <div class="flex flex-col items-center gap-4 rounded-2xl border border-gray-200 bg-white/95 px-8 py-7 shadow-xl dark:border-gray-700 dark:bg-gray-800/95">
+                <div class="relative flex h-16 w-16 items-center justify-center">
+                    <span class="page-loading-spinner absolute inset-0 rounded-full border-4 border-siakad-primary/15 border-t-siakad-primary"></span>
+                    <img src="{{ asset('logo.PNG') }}" alt="" class="h-10 w-10 object-contain">
+                </div>
+                <span class="text-sm font-medium text-gray-600 dark:text-gray-300">Memuat halaman...</span>
+            </div>
+        </div>
         
         <!-- Mobile Sidebar Overlay (not for mahasiswa) -->
         @if(Auth::user()->role !== 'mahasiswa')

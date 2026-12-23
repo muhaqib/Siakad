@@ -30,6 +30,21 @@ test('users can authenticate using the login screen', function () {
     $response->assertRedirectToRoute('mahasiswa.dashboard');
 });
 
+test('successful login regenerates the session identifier', function () {
+    $user = User::factory()->create([
+        'role' => 'mahasiswa',
+        'password' => Hash::make('password'),
+    ]);
+    $sessionId = $this->app['session']->getId();
+
+    $this->post('/login', [
+        'email' => $user->email,
+        'password' => 'password',
+    ]);
+
+    expect($this->app['session']->getId())->not->toBe($sessionId);
+});
+
 test('users can not authenticate with invalid password', function () {
     $user = User::factory()->create([
         'password' => Hash::make('password'),

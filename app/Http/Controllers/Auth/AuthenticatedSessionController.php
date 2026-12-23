@@ -37,6 +37,8 @@ class AuthenticatedSessionController extends Controller
 
             if ($existing) {
                 Auth::guard('web')->logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
 
                 return redirect()->route('login')->withErrors([
                     'email' => 'Akun Google tersebut sudah ditautkan ke pengguna lain.',

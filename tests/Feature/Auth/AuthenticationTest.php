@@ -17,6 +17,7 @@ test('login screen can be rendered', function () {
 
 test('users can authenticate using the login screen', function () {
     $user = User::factory()->create([
+        'role' => 'mahasiswa',
         'password' => Hash::make('password'),
     ]);
 
@@ -26,7 +27,7 @@ test('users can authenticate using the login screen', function () {
     ]);
 
     $this->assertAuthenticated();
-    $response->assertRedirect(route('dashboard'));
+    $response->assertRedirectToRoute('mahasiswa.dashboard');
 });
 
 test('users can not authenticate with invalid password', function () {
@@ -110,7 +111,7 @@ test('users can register with valid data', function () {
 
     $this->assertAuthenticated();
     $response->assertRedirect(route('dashboard'));
-    
+
     $this->assertDatabaseHas('users', [
         'email' => 'test@example.com',
         'name' => 'Test User',

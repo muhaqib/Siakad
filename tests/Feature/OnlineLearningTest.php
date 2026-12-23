@@ -441,3 +441,10 @@ it('shows class context and keeps consent disabled until the checkbox is selecte
         ->assertSee('for="online-accepted"', false)->assertSee('type="submit" disabled', false)
         ->assertSee(':disabled="!accepted"', false)->assertSee('Jangan bagikan tautan tersebut');
 });
+
+it('shows mobile navigation for enrolled students viewing class assignments', function (): void {
+    $this->kelas->mataKuliah->update(['nama_mk' => 'Metodologi Penelitian Pendidikan Agama Islam']);
+    $response = $this->actingAs($this->student->user)
+        ->get(route('mahasiswa.tugas.index', $this->kelas));
+    $response->assertSuccessful()->assertSee('id="student-mobile-navigation"', false);
+});

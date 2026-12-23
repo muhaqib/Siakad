@@ -44,7 +44,19 @@ it('keeps thesis and internship links available only at desktop sizes', function
 it('offers the completed mobile menu on other student pages too', function () {
     $response = $this->actingAs($this->mahasiswa->user)->get(route('mahasiswa.biodata.index'))->assertSuccessful();
     $response->assertSee('id="student-mobile-menu"', false)
+        ->assertSee('env(safe-area-inset-bottom)', false)
+        ->assertSee('h-11 w-11', false)
         ->assertSee('aria-controls="student-mobile-menu"', false)
         ->assertSee('max-h-[85vh]', false)->assertSee('overflow-y-auto', false)
         ->assertSee('Materi & Tugas', false)->assertSee('AI Advisor')->assertSee('Tutup menu');
 });
+
+it('keeps mobile navigation available on student pages', function (string $page): void {
+    $response = $this->actingAs($this->mahasiswa->user)->get(route("mahasiswa.{$page}"));
+    $response->assertSuccessful()
+        ->assertSee('id="student-mobile-navigation"', false)
+        ->assertSee('id="student-mobile-menu-button"', false);
+})->with([
+    'dashboard', 'jadwal.index', 'presensi.index', 'krs.index', 'khs.index',
+    'transkrip.index', 'payments.index', 'lms.index', 'biodata.index', 'ai-advisor.index',
+]);

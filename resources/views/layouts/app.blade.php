@@ -6,7 +6,9 @@
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
         <title>{{ config('app.name', 'STIT Mambaul Hikmah') }}</title>
-        <link rel="icon" type="image/png" href="{{ asset('logo.PNG') }}">
+        <meta name="theme-color" content="#234C6A">
+        <link rel="manifest" href="/manifest.webmanifest">
+        <link rel="icon" type="image/png" href="/icon-192.png">
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
@@ -667,7 +669,7 @@
             <div class="flex-1 transition-all duration-300 min-w-0">
                 <!-- Top Header -->
                 <header class="h-16 flex items-center justify-between px-4 md:px-8 sticky top-0 z-20" style="background-color: var(--bg-card); border-bottom: 1px solid var(--border-color);">
-                    <div class="flex items-center gap-3">
+                    <div class="flex min-w-0 items-center gap-3">
                         <!-- Mobile Hamburger (not for mahasiswa) -->
                         @if(Auth::user()->role !== 'mahasiswa')
                         <button @click="mobileSidebarOpen = true" class="md:hidden p-2 -ml-2 rounded-lg text-siakad-secondary hover:bg-siakad-light/50 transition">
@@ -685,7 +687,7 @@
                         <h1 class="text-lg font-semibold truncate max-w-[200px] md:max-w-none" style="color: var(--text-primary);">{{ $header }}</h1>
                         @endisset
                     </div>
-                    <div class="flex items-center gap-2 md:gap-4">
+                    <div class="flex shrink-0 items-center gap-2 md:gap-4">
                         @if(in_array(auth()->user()->role, ['mahasiswa', 'dosen', 'admin', 'superadmin', 'admin_fakultas']))
                         <!-- Dark Mode Toggle -->
                         <button id="darkModeToggle" onclick="toggleDarkMode()" class="p-2 rounded-lg transition-colors hover:bg-siakad-light/50" style="color: var(--text-secondary);" title="Toggle Dark Mode">
@@ -712,7 +714,7 @@
                             </button>
                             
                             <!-- Notification Dropdown -->
-                            <div x-cloak x-show="notifOpen" @click.away="notifOpen = false" x-transition class="absolute right-0 mt-2 w-80 rounded-xl shadow-xl z-50 overflow-hidden animate-fade-in" style="background-color: var(--bg-card); border: 1px solid var(--border-color);">
+                            <div x-cloak x-show="notifOpen" @click.away="notifOpen = false" x-transition class="absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-xl shadow-xl z-50 overflow-hidden animate-fade-in" style="background-color: var(--bg-card); border: 1px solid var(--border-color);">
                                 <div class="px-4 py-3 flex items-center justify-between" style="border-bottom: 1px solid var(--border-color);">
                                     <h3 class="font-semibold" style="color: var(--text-primary);">Notifikasi</h3>
                                     @if($unreadCount > 0)
@@ -755,7 +757,7 @@
                 </header>
 
                 <!-- Page Content -->
-                <main class="p-4 md:p-8 pb-24 md:pb-8">
+                <main class="p-4 md:p-8 pb-[calc(6rem+env(safe-area-inset-bottom))]">
                     <!-- Flash Messages -->
                     @if(Auth::user()->isAdmin())
                         <x-flash-notification />
@@ -780,7 +782,7 @@
 
         @if(Auth::user()->role === 'mahasiswa')
         <!-- Bottom Navigation (Mobile Only) -->
-        <nav id="student-mobile-navigation" aria-label="Navigasi mahasiswa" class="fixed bottom-0 z-50 w-full bg-white border-t border-gray-200 dark:bg-gray-800 dark:border-gray-700 md:hidden flex justify-around items-center h-16 pb-safe safe-area-bottom">
+        <nav id="student-mobile-navigation" aria-label="Navigasi mahasiswa" class="fixed bottom-0 z-50 w-full bg-white border-t border-gray-200 dark:bg-gray-800 dark:border-gray-700 md:hidden flex justify-around items-center h-[calc(4rem+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)]">
             <a href="{{ url('mahasiswa/dashboard') }}" class="flex flex-col items-center justify-center w-full h-full text-[10px] font-medium {{ request()->is('mahasiswa/dashboard') ? 'text-siakad-primary dark:text-blue-400' : 'text-gray-500 dark:text-gray-400' }}">
                 <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
                 <span>Beranda</span>
@@ -816,11 +818,11 @@
             <div class="fixed inset-x-0 bottom-0 overflow-hidden">
                 <div class="pointer-events-none fixed inset-x-0 bottom-0 flex max-h-full">
                     <div x-show="open" x-transition:enter="transform transition ease-in-out duration-500 sm:duration-700" x-transition:enter-start="translate-y-full" x-transition:enter-end="translate-y-0" x-transition:leave="transform transition ease-in-out duration-500 sm:duration-700" x-transition:leave-start="translate-y-0" x-transition:leave-end="translate-y-full" class="pointer-events-auto w-screen">
-                        <div class="flex max-h-[85vh] flex-col overflow-y-auto overscroll-contain bg-white dark:bg-gray-800 shadow-xl pb-8 rounded-t-2xl">
+                        <div class="flex max-h-[85vh] flex-col overflow-y-auto overscroll-contain bg-white dark:bg-gray-800 shadow-xl pb-[calc(2rem+env(safe-area-inset-bottom))] rounded-t-2xl">
                             <div class="px-4 py-6 sm:px-6">
                                 <div class="flex items-center justify-between">
                                     <h2 class="text-lg font-medium text-gray-900 dark:text-white" id="slide-over-title">Menu Lainnya</h2>
-                                    <button x-ref="closeMenu" type="button" class="rounded-md bg-white dark:bg-gray-800 text-gray-400 hover:text-gray-500 focus:outline-none" @click="open = false; $nextTick(() => document.getElementById('student-mobile-menu-button').focus())">
+                                    <button x-ref="closeMenu" type="button" class="flex h-11 w-11 items-center justify-center focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-md bg-white dark:bg-gray-800 text-gray-400 hover:text-gray-500 focus:outline-none" @click="open = false; $nextTick(() => document.getElementById('student-mobile-menu-button').focus())">
                                         <span class="sr-only">Tutup menu</span>
                                         <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />

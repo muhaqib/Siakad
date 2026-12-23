@@ -6,7 +6,9 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>{{ config('app.name', 'STIT Mambaul Hikmah') }}</title>
-    <link rel="icon" type="image/png" href="{{ asset('logo.PNG') }}">
+    <meta name="theme-color" content="#234C6A">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" type="image/png" href="/icon-192.png">
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.bunny.net">

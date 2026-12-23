@@ -1,14 +1,32 @@
 import defaultTheme from "tailwindcss/defaultTheme";
 import forms from "@tailwindcss/forms";
 
+const statusColors = ["amber", "blue", "emerald", "indigo", "orange", "purple", "red", "slate"];
+const dynamicColorClasses = statusColors.flatMap((color) => [
+    `bg-${color}-100`,
+    `bg-${color}-500`,
+    `bg-${color}-900/30`,
+    `bg-${color}-900/50`,
+    `border-${color}-400/20`,
+    `dark:bg-${color}-900/30`,
+    `dark:bg-${color}-900/50`,
+    `dark:border-${color}-400/20`,
+    `dark:text-${color}-400`,
+    `text-${color}-600`,
+    `text-${color}-700`,
+    `text-${color}-400`,
+]);
+
 /** @type {import('tailwindcss').Config} */
 export default {
     darkMode: "class",
     content: [
         "./vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php",
-        "./storage/framework/views/*.php",
         "./resources/views/**/*.blade.php",
+        "./resources/js/**/*.js",
     ],
+
+    safelist: [...dynamicColorClasses, "lg:grid-cols-5", "lg:grid-cols-6", "opacity-40", "opacity-100"],
 
     theme: {
         extend: {

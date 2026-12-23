@@ -16,40 +16,42 @@
 
     <style>
         @keyframes guest-loading-spin { to { transform: rotate(360deg); } }
-        .guest-loading-spinner {
-            border: 4px solid rgba(35, 76, 106, 0.15);
-            border-top-color: #234C6A;
-            animation: guest-loading-spin 1s linear infinite;
-        }
-        .guest-loading-overlay {
+        .initial-page-loader {
+            display: none;
             position: fixed;
             inset: 0;
             z-index: 100;
-            display: flex;
             align-items: center;
             justify-content: center;
             background: rgba(255, 255, 255, 0.9);
             backdrop-filter: blur(4px);
         }
-        .dark .guest-loading-overlay { background: rgba(3, 7, 18, 0.9); }
+        html.is-preloading .initial-page-loader { display: flex; }
+        .dark .initial-page-loader { background: rgba(3, 7, 18, 0.9); }
+        .initial-page-loader-spinner {
+            border: 4px solid rgba(35, 76, 106, 0.15);
+            border-top-color: #234C6A;
+            animation: guest-loading-spin 1s linear infinite;
+        }
     </style>
+    <script>
+        document.documentElement.classList.add('is-preloading');
+        const hideInitialPageLoader = () => document.documentElement.classList.remove('is-preloading');
+        window.addEventListener('load', hideInitialPageLoader, { once: true });
+        window.addEventListener('pageshow', hideInitialPageLoader, { once: true });
+    </script>
 
     <!-- Scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body x-data="{ pageLoading: false }"
-      @pageshow.window="pageLoading = false"
-      @pagehide.window="pageLoading = false"
-      @beforeunload.window="pageLoading = true"
-      @click="const link = $event.target.closest('a[href]'); if (link && !link.target && !link.hasAttribute('download') && link.origin === window.location.origin && link.href !== window.location.href && !$event.metaKey && !$event.ctrlKey && !$event.shiftKey && !$event.altKey) pageLoading = true"
-      class="font-sans antialiased text-gray-900 bg-white dark:bg-gray-900 selection:bg-siakad-primary selection:text-white">
-    <div x-cloak x-show="pageLoading" class="guest-loading-overlay" role="status" aria-live="polite" aria-label="Memuat halaman">
+<body class="font-sans antialiased text-gray-900 bg-white dark:bg-gray-900 selection:bg-siakad-primary selection:text-white">
+    <div class="initial-page-loader" role="status" aria-live="polite" aria-label="Menyiapkan halaman">
         <div class="flex flex-col items-center gap-4 rounded-2xl border border-gray-200 bg-white px-8 py-7 shadow-xl dark:border-gray-700 dark:bg-gray-800">
             <div class="relative flex h-20 w-20 items-center justify-center">
-                <span class="guest-loading-spinner absolute inset-0 rounded-full"></span>
+                <span class="initial-page-loader-spinner absolute inset-0 rounded-full"></span>
                 <img src="{{ asset('logo.PNG') }}" alt="" class="h-12 w-12 object-contain">
             </div>
-            <span class="text-sm font-medium text-gray-600 dark:text-gray-300">Memuat halaman...</span>
+            <span class="text-sm font-medium text-gray-600 dark:text-gray-300">Menyiapkan halaman...</span>
         </div>
     </div>
     <div class="min-h-screen flex">

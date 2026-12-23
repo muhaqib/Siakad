@@ -335,30 +335,36 @@
                 to { transform: rotate(360deg); }
             }
 
-            .page-loading-spinner {
-                border: 4px solid rgba(35, 76, 106, 0.15);
-                border-top-color: #234C6A;
-                animation: page-loading-spin 1s linear infinite;
-            }
-
-            .page-loading-overlay {
+            .initial-page-loader {
+                display: none;
                 position: fixed;
                 inset: 0;
                 z-index: 100;
-                display: flex;
                 align-items: center;
                 justify-content: center;
                 background: rgba(255, 255, 255, 0.8);
                 backdrop-filter: blur(4px);
             }
 
-            .dark .page-loading-overlay { background: rgba(3, 7, 18, 0.8); }
+            html.is-preloading .initial-page-loader { display: flex; }
+            .dark .initial-page-loader { background: rgba(3, 7, 18, 0.8); }
+
+            .initial-page-loader-spinner {
+                border: 4px solid rgba(35, 76, 106, 0.15);
+                border-top-color: #234C6A;
+                animation: page-loading-spin 1s linear infinite;
+            }
 
             @media (prefers-reduced-motion: reduce) {
-                .page-loading-spinner { animation-duration: 2s; }
+                .initial-page-loader-spinner { animation-duration: 2s; }
             }
         </style>
         <script>
+            document.documentElement.classList.add('is-preloading');
+            const hideInitialPageLoader = () => document.documentElement.classList.remove('is-preloading');
+            window.addEventListener('load', hideInitialPageLoader, { once: true });
+            window.addEventListener('pageshow', hideInitialPageLoader, { once: true });
+
             function toggleDarkMode() {
                 const isDark = document.documentElement.classList.toggle('dark');
                 document.body.classList.toggle('dark', isDark);
@@ -374,11 +380,7 @@
         </script>
     </head>
     <body class="antialiased no-transition"
-          @pageshow.window="pageLoading = false"
-          @pagehide.window="pageLoading = false"
-          @beforeunload.window="pageLoading = true"
-          @click="const link = $event.target.closest('a[href]'); if (link && !link.target && !link.hasAttribute('download') && !link.hasAttribute('data-no-page-loading') && link.origin === window.location.origin && link.href !== window.location.href && !$event.metaKey && !$event.ctrlKey && !$event.shiftKey && !$event.altKey) pageLoading = true"
-          x-data="{ pageLoading: false,
+          x-data="{
               sidebarOpen: localStorage.getItem('sidebarOpen') !== 'false', 
               mobileSidebarOpen: false 
           }" 
@@ -391,13 +393,13 @@
               });
           ">
 
-        <div x-cloak x-show="pageLoading" x-transition.opacity class="page-loading-overlay" role="status" aria-live="polite" aria-label="Memuat halaman">
+        <div class="initial-page-loader" role="status" aria-live="polite" aria-label="Menyiapkan halaman">
             <div class="flex flex-col items-center gap-4 rounded-2xl border border-gray-200 bg-white/95 px-8 py-7 shadow-xl dark:border-gray-700 dark:bg-gray-800/95">
                 <div class="relative flex h-16 w-16 items-center justify-center">
-                    <span class="page-loading-spinner absolute inset-0 rounded-full"></span>
+                    <span class="initial-page-loader-spinner absolute inset-0 rounded-full"></span>
                     <img src="{{ asset('logo.PNG') }}" alt="" class="h-10 w-10 object-contain">
                 </div>
-                <span class="text-sm font-medium text-gray-600 dark:text-gray-300">Memuat halaman...</span>
+                <span class="text-sm font-medium text-gray-600 dark:text-gray-300">Menyiapkan halaman...</span>
             </div>
         </div>
         

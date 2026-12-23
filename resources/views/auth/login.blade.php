@@ -42,7 +42,7 @@
     </div>
     @endif
 
-    <form method="POST" action="{{ route('login') }}" class="space-y-6" x-data="{ submitting: false }" @submit="if ($el.checkValidity()) submitting = true">
+    <form method="POST" action="{{ route('login') }}" class="space-y-6">
         @csrf
 
         <!-- Email Address -->
@@ -125,10 +125,8 @@
         </div>
 
         <div class="pt-2">
-            <button type="submit" :disabled="submitting" class="w-full flex items-center justify-center gap-2 py-3.5 px-4 border border-transparent rounded-xl shadow-sm text-sm font-semibold text-white bg-siakad-primary hover:bg-siakad-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-siakad-primary transition-all duration-200 transform hover:-translate-y-0.5 hover:shadow-lg disabled:cursor-wait disabled:opacity-75">
-                <svg x-cloak x-show="submitting" class="h-5 w-5 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" transform="translate(4 4)"/></svg>
-                <span x-show="!submitting">{{ session('google_link_data') ? __('Tautkan Akun & Masuk') : __('Sign in') }}</span>
-                <span x-cloak x-show="submitting">Memeriksa akun...</span>
+            <button type="submit" class="w-full flex justify-center py-3.5 px-4 border border-transparent rounded-xl shadow-sm text-sm font-semibold text-white bg-siakad-primary hover:bg-siakad-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-siakad-primary transition-all duration-200 transform hover:-translate-y-0.5 hover:shadow-lg">
+                {{ session('google_link_data') ? __('Tautkan Akun & Masuk') : __('Sign in') }}
             </button>
         </div>
 

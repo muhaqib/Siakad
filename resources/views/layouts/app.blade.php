@@ -336,8 +336,23 @@
             }
 
             .page-loading-spinner {
+                border: 4px solid rgba(35, 76, 106, 0.15);
+                border-top-color: #234C6A;
                 animation: page-loading-spin 1s linear infinite;
             }
+
+            .page-loading-overlay {
+                position: fixed;
+                inset: 0;
+                z-index: 100;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: rgba(255, 255, 255, 0.8);
+                backdrop-filter: blur(4px);
+            }
+
+            .dark .page-loading-overlay { background: rgba(3, 7, 18, 0.8); }
 
             @media (prefers-reduced-motion: reduce) {
                 .page-loading-spinner { animation-duration: 2s; }
@@ -376,10 +391,10 @@
               });
           ">
 
-        <div x-cloak x-show="pageLoading" x-transition.opacity class="fixed inset-0 z-[100] flex items-center justify-center bg-white/80 backdrop-blur-sm dark:bg-gray-950/80" role="status" aria-live="polite" aria-label="Memuat halaman">
+        <div x-cloak x-show="pageLoading" x-transition.opacity class="page-loading-overlay" role="status" aria-live="polite" aria-label="Memuat halaman">
             <div class="flex flex-col items-center gap-4 rounded-2xl border border-gray-200 bg-white/95 px-8 py-7 shadow-xl dark:border-gray-700 dark:bg-gray-800/95">
                 <div class="relative flex h-16 w-16 items-center justify-center">
-                    <span class="page-loading-spinner absolute inset-0 rounded-full border-4 border-siakad-primary/15 border-t-siakad-primary"></span>
+                    <span class="page-loading-spinner absolute inset-0 rounded-full"></span>
                     <img src="{{ asset('logo.PNG') }}" alt="" class="h-10 w-10 object-contain">
                 </div>
                 <span class="text-sm font-medium text-gray-600 dark:text-gray-300">Memuat halaman...</span>

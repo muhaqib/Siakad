@@ -337,7 +337,7 @@
 
             .initial-page-loader {
                 display: none;
-                position: fixed;
+                position: absolute;
                 inset: 0;
                 z-index: 100;
                 align-items: center;
@@ -393,16 +393,6 @@
               });
           ">
 
-        <div class="initial-page-loader" role="status" aria-live="polite" aria-label="Menyiapkan halaman">
-            <div class="flex flex-col items-center gap-4 rounded-2xl border border-gray-200 bg-white/95 px-8 py-7 shadow-xl dark:border-gray-700 dark:bg-gray-800/95">
-                <div class="relative flex h-16 w-16 items-center justify-center">
-                    <span class="initial-page-loader-spinner absolute inset-0 rounded-full"></span>
-                    <img src="{{ asset('logo.PNG') }}" alt="" class="h-10 w-10 object-contain">
-                </div>
-                <span class="text-sm font-medium text-gray-600 dark:text-gray-300">Menyiapkan halaman...</span>
-            </div>
-        </div>
-        
         <!-- Mobile Sidebar Overlay (not for mahasiswa) -->
         @if(Auth::user()->role !== 'mahasiswa')
         <div x-cloak x-show="mobileSidebarOpen" @click="mobileSidebarOpen = false" class="fixed inset-0 z-30 bg-gray-900/50 backdrop-blur-sm md:hidden transition-opacity duration-300"></div>
@@ -709,7 +699,17 @@
             </aside>
 
             <!-- Main Content -->
-            <div class="flex-1 transition-all duration-300 min-w-0">
+            <div class="relative flex-1 transition-all duration-300 min-w-0">
+                <div class="initial-page-loader" role="status" aria-live="polite" aria-label="Menyiapkan halaman">
+                    <div class="flex flex-col items-center gap-4 rounded-2xl border border-gray-200 bg-white/95 px-8 py-7 shadow-xl dark:border-gray-700 dark:bg-gray-800/95">
+                        <div class="relative flex h-16 w-16 items-center justify-center">
+                            <span class="initial-page-loader-spinner absolute inset-0 rounded-full"></span>
+                            <img src="{{ asset('logo.PNG') }}" alt="" class="h-10 w-10 object-contain">
+                        </div>
+                        <span class="text-sm font-medium text-gray-600 dark:text-gray-300">Menyiapkan halaman...</span>
+                    </div>
+                </div>
+
                 <!-- Top Header -->
                 <header class="h-16 flex items-center justify-between px-4 md:px-8 sticky top-0 z-20" style="background-color: var(--bg-card); border-bottom: 1px solid var(--border-color);">
                     <div class="flex min-w-0 items-center gap-3">
